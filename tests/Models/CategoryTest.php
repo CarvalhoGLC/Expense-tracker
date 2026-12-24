@@ -5,17 +5,20 @@ declare(strict_types=1);
 namespace Tests\Models;
 
 use App\Models\Category;
+use App\Models\User;
 use PDOException;
 use Tests\DatabaseTestCase;
 
 class CategoryTest extends DatabaseTestCase
 {
     private Category $categories;
+    private User $users;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->categories = new Category($this->pdo);
+        $this->users = new User($this->pdo);
     }
 
     // TODO 26: write these tests (use createUser() from the base class):

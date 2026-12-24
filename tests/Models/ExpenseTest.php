@@ -4,23 +4,29 @@ declare(strict_types=1);
 
 namespace Tests\Models;
 
+use App\Models\Category;
 use App\Models\Expense;
+use App\Models\User;
 use PDOException;
 use Tests\DatabaseTestCase;
 
 class ExpenseTest extends DatabaseTestCase
 {
+    private Category $categories;
     private Expense $expenses;
+    private User $users;
 
     protected function setUp(): void
     {
         parent::setUp();
+        $this->categories = new Category($this->pdo);
         $this->expenses = new Expense($this->pdo);
+        $this->users = new User($this->pdo);
     }
 
     // TODO 31: write these tests:
     //
-    public function testCreateAndFind()
+    public function testCreateAndFind(): void
     {
         $anaId = $this->users->create('Ana', 'ana@example.com', '123456');
         $categoryId = $this->categories->create($anaId, 'Food');
@@ -36,7 +42,7 @@ class ExpenseTest extends DatabaseTestCase
     //   create an expense of 1250 cents; find it; assert description, amount_cents (1250)
     //   and spent_on match what you sent
     //
-    public function testFindReturnsFalseForAnotherUsersExpense()
+    public function testFindReturnsFalseForAnotherUsersExpense(): void
     {
         $anaId = $this->users->create('Ana', 'ana@example.com', '123456');
         $bobId = $this->users->create('Bob', 'bob@example.com', '123456');
@@ -50,7 +56,7 @@ class ExpenseTest extends DatabaseTestCase
         $this->assertFalse($found);
     }
     //
-    public function testUpdateByAnotherUserChangesNothing()
+    public function testUpdateByAnotherUserChangesNothing(): void
     {
         $anaId = $this->users->create('Ana', 'ana@example.com', '123456');
         $bobId = $this->users->create('Bob', 'bob@example.com', '123456');
@@ -69,7 +75,7 @@ class ExpenseTest extends DatabaseTestCase
     }
     //   returns false, and the original description is untouched
     //
-    public function testDeleteByAnotherUserChangesNothing()
+    public function testDeleteByAnotherUserChangesNothing(): void
     {
         $anaId = $this->users->create('Ana', 'ana@example.com', '123456');
         $bobId = $this->users->create('Bob', 'bob@example.com', '123456');
@@ -84,7 +90,7 @@ class ExpenseTest extends DatabaseTestCase
         $this->assertIsArray($this->expenses->find($expenseId, $anaId));
     }
     //
-    public function testOwnerCanUpdateAndDelete()
+    public function testOwnerCanUpdateAndDelete(): void
     {
         $anaId = $this->users->create('Ana', 'ana@example.com', '123456');
         $foodId = $this->categories->create($anaId, 'Food');
@@ -103,7 +109,7 @@ class ExpenseTest extends DatabaseTestCase
         $this->assertFalse($this->expenses->find($expenseId, $anaId));
     }
     //
-    public function testCannotCreateWithAnotherUsersCategory()
+    public function testCannotCreateWithAnotherUsersCategory(): void
     {
         $anaId = $this->users->create('Ana', 'ana@example.com', '123456');
         $bobId = $this->users->create('Bob', 'bob@example.com', '123456');
@@ -115,7 +121,7 @@ class ExpenseTest extends DatabaseTestCase
     }
     //   expect PDOException (the composite foreign key at work)
     //
-    public function testCannotCreateWithZeroOrNegativeAmount()
+    public function testCannotCreateWithZeroAmount(): void
     {
         // With Zero Amount
         $anaId = $this->users->create('Ana', 'ana@example.com', '123456');
@@ -123,14 +129,14 @@ class ExpenseTest extends DatabaseTestCase
 
         $this->expectException(PDOException::class);
         $this->expenses->create($anaId, $categoryId, 'Gratis', 0, '2026-01-15');
-
-        // With Negative Amount
+    }
+    //   expect PDOException for 0; (a second test for -100)
+    public function testCannotCreateWithNegativeAmount(): void
+    {
         $anaId = $this->users->create('Ana', 'ana@example.com', '123456');
         $categoryId = $this->categories->create($anaId, 'Food');
 
         $this->expectException(PDOException::class);
         $this->expenses->create($anaId, $categoryId, 'Negativo', -100, '2026-01-15');
-
     }
-    //   expect PDOException for 0; (a second test for -100)
 }
