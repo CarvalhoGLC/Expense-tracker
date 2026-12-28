@@ -3,11 +3,13 @@
 declare(strict_types=1);
 
 use App\Controllers\AuthController;
+use App\Controllers\CategoryController;
 use App\Core\Auth;
 use App\Core\Csrf;
 use App\Core\Database;
 use App\Core\Router;
 use App\Core\View;
+use App\Models\Category;
 use App\Models\User;
 
 require __DIR__ . '/../vendor/autoload.php';
@@ -17,6 +19,7 @@ session_start(['cookie_httponly' => true, 'cookie_samesite' => 'Lax', 'use_stric
 $pdo = Database::connect('sqlite:' . __DIR__ . '/../data/app.sqlite');
 $users = new User($pdo);
 $auth = new AuthController($users);
+$categories = new CategoryController(new Category($pdo));
 $router = new Router();
 
 $router->get('/', function (): void {
@@ -29,6 +32,9 @@ $router->post('/register', [$auth, 'register']);
 $router->get('/login', [$auth, 'showLogin']);
 $router->post('/login', [$auth, 'login']);
 $router->post('/logout', [$auth, 'logout']);
+$router->get('/categories', [$categories, 'index']);
+$router->post('/categories', [$categories, 'store']);
+
 
 $method = $_SERVER['REQUEST_METHOD'];
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);

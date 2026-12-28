@@ -13,3 +13,5 @@ use App\Core\Csrf;
 
     <button type="submit">Log out</button>
 </form>
+
+<p><a href="/categories">Categories</a></p>
