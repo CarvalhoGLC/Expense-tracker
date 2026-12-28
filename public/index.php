@@ -34,7 +34,8 @@ $router->post('/login', [$auth, 'login']);
 $router->post('/logout', [$auth, 'logout']);
 $router->get('/categories', [$categories, 'index']);
 $router->post('/categories', [$categories, 'store']);
-
+$router->get('/categories/edit', [$categories, 'edit']);
+$router->post('/categories/update', [$categories, 'update']);
 
 $method = $_SERVER['REQUEST_METHOD'];
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);

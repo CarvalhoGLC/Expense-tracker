@@ -72,6 +72,56 @@ class CategoryController
         $this->redirect('/categories');
     }
 
+    public function edit(): void
+    {
+        $userId = Auth::requireUserId();
+        $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
+        $category = $id === false ? false : $this->categories->find($id, $userId);
+
+        if ($category === false){
+            http_response_code(404);
+            echo 'Category not found.';
+            return;
+        }
+
+        View::render('categories/edit', ['category' => $category, 'errors' => []]);
+    }
+
+    public function update(): void
+    {
+        $userId = Auth::requireUserId();
+
+        $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
+        $category = $id === false ? false : $this->categories->find($id, $userId);
+
+        if ($category === false){
+            http_response_code(404);
+            echo 'Category not found.';
+            return;
+        }
+
+        $name = trim($this->input('name'));
+        $errors = (new CategoryValidator())->validate($name);
+
+        if ($errors){
+            View::render('categories/edit', ['category' => $category, 'errors' => $errors]);
+            return;
+        }
+
+        try {
+            $this->categories->rename($id, $userId, $name);
+        } catch (PDOException $e) {
+            if ($e->getCode() !== '23000') {
+                throw $e;
+            }
+
+            View::render('categories/edit', ['category' => $category, 'errors' => ['Category already exists.']]);
+            return;
+        }
+
+        $this->redirect('/categories');
+    }
+    
     private function renderIndex(int $userId, array $errors = []): void
     {
         View::render('categories/index', [

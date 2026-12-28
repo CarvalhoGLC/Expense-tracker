@@ -29,7 +29,10 @@ use App\Core\View;
 <?php else: ?>
     <ul>
       <?php foreach ($categories as $category): ?>
-          <li><?= View::escape($category['name']) ?></li>
+      <li>
+        <?= View::escape($category['name']) ?>
+        <a href="/categories/edit?id=<?= (int) $category['id'] ?>">Rename</a>
+      </li>
       <?php endforeach; ?>
     </ul>
 <?php endif; ?>
