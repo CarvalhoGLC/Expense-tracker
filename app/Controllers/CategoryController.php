@@ -48,6 +48,30 @@ class CategoryController
         $this->redirect('/categories');
     }
 
+    public function destroy(): void
+    {
+        $userId = Auth::requireUserId();
+
+        $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
+        
+        try {
+            if ($id === false || $this->categories->delete($id, $userId) === false){
+                http_response_code(404);
+                echo 'Category not found.';
+                return;
+            }
+        } catch (PDOException $e) {
+            if ($e->getCode() !== '23000') {
+                throw $e;
+            }
+
+            $this->renderIndex($userId, ['Category has expenses and cannot be deleted.']);
+            return;
+        }
+
+        $this->redirect('/categories');
+    }
+
     private function renderIndex(int $userId, array $errors = []): void
     {
         View::render('categories/index', [
